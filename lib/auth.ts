@@ -15,6 +15,16 @@ export interface DemoAccount {
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
   {
+    email:       "saas@zenforce.io",
+    password:    "saas1234",
+    name:        "Zenforce Admin",
+    role:        "SaaS Admin",
+    roleLabel:   "SaaS Admin",
+    department:  "Platform",
+    branch:      "Zenforce HQ",
+    color:       "bg-primary",
+  },
+  {
     email:       "admin@acmecorp.com",
     password:    "admin123",
     name:        "Super Admin",
