@@ -1,7 +1,7 @@
 "use client";
 
 import { cloneElement, isValidElement } from "react";
-import { Drawer, useOverlayState } from "@heroui/react";
+import { Modal, useOverlayState } from "@heroui/react";
 import type { ReactNode } from "react";
 
 interface FormDrawerProps {
@@ -10,8 +10,11 @@ interface FormDrawerProps {
   trigger: ReactNode;
   children: ReactNode;
   footer?: (close: () => void) => ReactNode;
-  placement?: "right" | "left" | "top" | "bottom";
+  size?: "xs" | "sm" | "md" | "lg";
+  /** @deprecated use size instead */
   width?: string;
+  /** @deprecated modals have no placement */
+  placement?: string;
 }
 
 export function FormDrawer({
@@ -20,13 +23,11 @@ export function FormDrawer({
   trigger,
   children,
   footer,
-  placement = "right",
-  width = "w-full max-w-md",
+  size = "lg",
 }: FormDrawerProps) {
   const state = useOverlayState();
 
-  // HeroUI Button uses react-aria press — native onClick never fires on a wrapper
-  // span. Inject onPress directly onto the trigger element instead.
+  // HeroUI Button uses react-aria press — inject onPress directly onto the trigger
   const triggerWithPress = isValidElement(trigger)
     ? cloneElement(trigger as React.ReactElement<{ onPress?: () => void }>, {
         onPress: state.open,
@@ -37,45 +38,41 @@ export function FormDrawer({
     <>
       {triggerWithPress}
 
-      <Drawer state={state}>
+      <Modal state={state}>
         {/*
-          IMPORTANT: Drawer.Backdrop MUST wrap Drawer.Content (not be a sibling).
-          When used as siblings both render a ModalOverlay independently, each calling
-          ariaHideOutside() and doubling the inert counter on every body element.
-          On close the counter only decrements once — leaving the page permanently frozen.
-          Nesting Drawer.Content inside Drawer.Backdrop means Modal detects InternalModalContext
-          (set by ModalOverlayInner) and renders only ModalContent — single lifecycle, clean cleanup.
+          Modal.Backdrop must wrap Modal.Container (not be a sibling) to avoid
+          double ariaHideOutside increments that permanently freeze the page on close.
         */}
-        <Drawer.Backdrop>
-          <Drawer.Content placement={placement} className={width}>
-            <Drawer.Dialog>
-              <Drawer.Header className="border-b border-border">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <Drawer.Heading className="text-base font-semibold text-foreground">
+        <Modal.Backdrop>
+          <Modal.Container size={size} scroll="inside">
+            <Modal.Dialog>
+              <Modal.Header className="border-b border-border">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <Modal.Heading className="text-base font-semibold text-foreground">
                       {title}
-                    </Drawer.Heading>
+                    </Modal.Heading>
                     {description && (
                       <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
                     )}
                   </div>
-                  <Drawer.CloseTrigger />
+                  <Modal.CloseTrigger />
                 </div>
-              </Drawer.Header>
+              </Modal.Header>
 
-              <Drawer.Body className="overflow-y-auto py-5">
+              <Modal.Body className="py-5">
                 {children}
-              </Drawer.Body>
+              </Modal.Body>
 
               {footer && (
-                <Drawer.Footer className="border-t border-border">
+                <Modal.Footer className="border-t border-border">
                   {footer(state.close)}
-                </Drawer.Footer>
+                </Modal.Footer>
               )}
-            </Drawer.Dialog>
-          </Drawer.Content>
-        </Drawer.Backdrop>
-      </Drawer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
     </>
   );
 }
