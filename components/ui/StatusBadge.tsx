@@ -7,7 +7,9 @@ type Status =
   | "rejected"
   | "active"
   | "inactive"
+  | "on_leave"
   | "cancelled"
+  | "withdrawn"
   | "draft"
   | "in_progress"
   | "completed"
@@ -24,6 +26,8 @@ const STATUS_CONFIG: Record<
   rejected:    { label: "Rejected",    color: "danger"  },
   active:      { label: "Active",      color: "success" },
   inactive:    { label: "Inactive",    color: "default" },
+  on_leave:    { label: "On Leave",    color: "accent"  },
+  withdrawn:   { label: "Withdrawn",   color: "default" },
   cancelled:   { label: "Cancelled",   color: "danger"  },
   draft:       { label: "Draft",       color: "default" },
   in_progress: { label: "In Progress", color: "accent"  },

@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@heroui/react";
+import { Fragment } from "react";
 import { CheckboxField } from "@/components/forms/CheckboxField";
 
 export interface Permission {
@@ -57,8 +58,8 @@ export function RolePermissionMatrix({
           {groups.map((group) => {
             const groupPerms = permissions.filter((p) => (p.group ?? "General") === group);
             return (
-              <>
-                <tr key={`group-${group}`} className="border-b border-border/50 bg-muted/20">
+              <Fragment key={group}>
+                <tr className="border-b border-border/50 bg-muted/20">
                   <td colSpan={roles.length + 1} className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     {group}
                   </td>
@@ -103,7 +104,7 @@ export function RolePermissionMatrix({
                     })}
                   </tr>
                 ))}
-              </>
+              </Fragment>
             );
           })}
         </tbody>

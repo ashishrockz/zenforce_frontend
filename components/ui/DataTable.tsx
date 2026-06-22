@@ -1,7 +1,7 @@
 "use client";
 
-import { Table, Button, cn } from "@heroui/react";
-import type { ReactNode, Key } from "react";
+import { Button, cn } from "@heroui/react";
+import type { ReactNode } from "react";
 import { EmptyState } from "./EmptyState";
 import { LoadingSpinner } from "./LoadingSpinner";
 
@@ -26,6 +26,12 @@ interface DataTableProps<T extends { id: string | number }> {
   className?: string;
 }
 
+const ALIGN: Record<string, string> = {
+  center: "text-center",
+  end:    "text-end",
+  start:  "text-start",
+};
+
 export function DataTable<T extends { id: string | number }>({
   columns,
   rows,
@@ -46,49 +52,53 @@ export function DataTable<T extends { id: string | number }>({
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <Table.ScrollContainer>
-        <Table>
-          <Table.Header>
-            {columns.map((col) => (
-              <Table.Column
-                key={col.key}
-                className={cn(
-                  "text-xs font-semibold uppercase tracking-wide",
-                  col.align === "end" && "text-end",
-                  col.align === "center" && "text-center",
-                  col.className
-                )}
-              >
-                {col.label}
-              </Table.Column>
-            ))}
-          </Table.Header>
-          <Table.Body>
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  className={cn(
+                    "px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground",
+                    ALIGN[col.align ?? "start"],
+                    col.className
+                  )}
+                >
+                  {col.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
             {rows.map((row) => (
-              <Table.Row
+              <tr
                 key={row.id}
-                onAction={onRowPress ? () => onRowPress(row) : undefined}
-                className={cn(onRowPress && "cursor-pointer")}
+                className={cn(
+                  "border-t border-border transition-colors hover:bg-muted/30",
+                  onRowPress && "cursor-pointer"
+                )}
+                onClick={onRowPress ? () => onRowPress(row) : undefined}
               >
                 {columns.map((col) => (
-                  <Table.Cell
+                  <td
                     key={col.key}
                     className={cn(
-                      "text-sm",
-                      col.align === "end" && "text-end",
-                      col.align === "center" && "text-center"
+                      "px-4 py-3 text-foreground",
+                      ALIGN[col.align ?? "start"],
+                      col.className
                     )}
                   >
                     {col.render
                       ? col.render(row)
                       : String((row as Record<string, unknown>)[col.key] ?? "—")}
-                  </Table.Cell>
+                  </td>
                 ))}
-              </Table.Row>
+              </tr>
             ))}
-          </Table.Body>
-        </Table>
-      </Table.ScrollContainer>
+          </tbody>
+        </table>
+      </div>
 
       {totalPages && totalPages > 1 && onPageChange && (
         <div className="flex items-center justify-end gap-2">

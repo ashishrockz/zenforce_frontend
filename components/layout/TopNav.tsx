@@ -49,7 +49,7 @@ export function TopNav({ user, onLogout, trailing, className }: TopNavProps) {
         {user ? (
           <Dropdown>
             <Dropdown.Trigger>
-              <button className="flex items-center gap-2 rounded-lg p-1 hover:bg-muted transition-colors focus:outline-none">
+              <div className="flex cursor-pointer items-center gap-2 rounded-lg p-1 hover:bg-muted transition-colors focus:outline-none">
                 <Avatar size="sm">
                   {user.avatarSrc ? <Avatar.Image src={user.avatarSrc} /> : null}
                   <Avatar.Fallback>{initials(user.name)}</Avatar.Fallback>
@@ -63,7 +63,7 @@ export function TopNav({ user, onLogout, trailing, className }: TopNavProps) {
                 <svg className="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <polyline points="6 9 12 15 18 9"/>
                 </svg>
-              </button>
+              </div>
             </Dropdown.Trigger>
             <Dropdown.Popover placement="bottom end" className="w-52">
               <div className="border-b border-border px-3 py-2">
