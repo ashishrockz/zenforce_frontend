@@ -28,6 +28,24 @@ interface KanbanItemCardProps {
   onPress?: (id: string) => void;
 }
 
+// Fixed label → color so each tag type is instantly recognizable
+const LABEL_COLOR: Record<string, string> = {
+  Design:   "bg-primary/10 text-primary border border-primary/20",
+  Frontend: "bg-success/10 text-success border border-success/20",
+  Backend:  "bg-accent/10 text-accent border border-accent/20",
+  Auth:     "bg-warning/10 text-warning border border-warning/20",
+  Testing:  "bg-danger/10 text-danger border border-danger/20",
+  DevOps:   "bg-muted text-muted-foreground border border-border",
+  API:      "bg-accent/10 text-accent border border-accent/20",
+  Infra:    "bg-muted text-muted-foreground border border-border",
+  Mobile:   "bg-success/10 text-success border border-success/20",
+  Security: "bg-danger/10 text-danger border border-danger/20",
+};
+
+function labelColor(l: string) {
+  return LABEL_COLOR[l] ?? "bg-muted/60 text-muted-foreground border border-border";
+}
+
 const PRIORITY_COLORS = {
   low:      "text-muted-foreground",
   medium:   "text-warning",
@@ -58,7 +76,7 @@ function KanbanItemCard({ item, onPress }: KanbanItemCardProps) {
         {item.labels && item.labels.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-1">
             {item.labels.map((l) => (
-              <span key={l} className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">
+              <span key={l} className={cn("rounded-md px-1.5 py-0.5 text-[10px] font-semibold", labelColor(l))}>
                 {l}
               </span>
             ))}
@@ -88,7 +106,11 @@ function KanbanItemCard({ item, onPress }: KanbanItemCardProps) {
               </span>
             )}
             {item.assignee && (
-              <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center text-[9px] font-bold text-muted-foreground">
+              <div
+                className="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+                style={{ background: `hsl(${(item.assignee.name.charCodeAt(0) * 37) % 360} 60% 50%)` }}
+                title={item.assignee.name}
+              >
                 {item.assignee.name[0].toUpperCase()}
               </div>
             )}

@@ -1,123 +1,230 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { cn } from "@heroui/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Lock } from "lucide-react";
+import { getTenantPlan, type PlanModules, type SubscriptionPlan } from "@/lib/plans";
+import { getTenantBranding, type TenantBranding } from "@/lib/branding";
 
 export interface NavItem {
   label: string;
   href: string;
   icon?: React.ReactNode;
   badge?: string | number;
+  moduleKey?: keyof PlanModules; // if set, item is locked when module is disabled
 }
+
+// ── Nav definitions ───────────────────────────────────────────────────────────
 
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Workspace",
     items: [
-      { label: "Dashboard",   href: "/dashboard",   icon: <IconGrid /> },
-      { label: "AI Assistant", href: "/assistant",   icon: <IconBot /> },
-      { label: "Inbox",       href: "/inbox",        icon: <IconInbox /> },
+      { label: "Dashboard",    href: "/dashboard",   icon: <IconGrid /> },
+      { label: "AI Assistant", href: "/assistant",   icon: <IconBot />,         moduleKey: "aiAssistant" },
+      { label: "Inbox",        href: "/inbox",        icon: <IconInbox />,       moduleKey: "inbox" },
     ],
   },
   {
     title: "People",
     items: [
-      { label: "Employees",   href: "/employees",   icon: <IconUsers /> },
-      { label: "Leave",       href: "/leave",        icon: <IconCalendar /> },
-      { label: "Attendance",  href: "/attendance",   icon: <IconClock /> },
-      { label: "Performance", href: "/performance",  icon: <IconTarget /> },
+      { label: "Employees",    href: "/employees",   icon: <IconUsers /> },
+      { label: "Leave",        href: "/leave",        icon: <IconCalendar />,    moduleKey: "leave" },
+      { label: "Attendance",   href: "/attendance",   icon: <IconClock />,       moduleKey: "attendance" },
+      { label: "Performance",  href: "/performance",  icon: <IconTarget />,      moduleKey: "performance" },
     ],
   },
   {
     title: "Work",
     items: [
-      { label: "Projects",    href: "/projects",    icon: <IconFolder /> },
-      { label: "Tasks",       href: "/tasks",        icon: <IconCheckSquare /> },
-      { label: "Documents",   href: "/documents",   icon: <IconFile /> },
+      { label: "Projects",     href: "/projects",    icon: <IconFolder />,      moduleKey: "projects" },
+      { label: "Tasks",        href: "/tasks",        icon: <IconCheckSquare />, moduleKey: "tasks" },
+      { label: "Documents",    href: "/documents",   icon: <IconFile />,        moduleKey: "documents" },
     ],
   },
   {
     title: "Insights",
     items: [
-      { label: "Analytics",   href: "/analytics",   icon: <IconChart /> },
-      { label: "Reports",     href: "/reports",     icon: <IconReport /> },
+      { label: "Analytics",    href: "/analytics",   icon: <IconChart />,       moduleKey: "advancedAnalytics" },
+      { label: "Reports",      href: "/reports",     icon: <IconReport />,      moduleKey: "reports" },
     ],
   },
   {
     title: "Settings",
     items: [
       { label: "Connections",  href: "/settings/connections", icon: <IconPlug />     },
-      { label: "Org Setup",    href: "/settings/org",          icon: <IconSettings /> },
-      { label: "Roles",        href: "/settings/roles",        icon: <IconShield />   },
+      { label: "Org Setup",    href: "/settings/org",          icon: <IconSettings />, moduleKey: "orgSetup" },
+      { label: "Roles",        href: "/settings/roles",        icon: <IconShield />,   moduleKey: "customRoles" },
     ],
   },
 ];
 
+const ADMIN_GROUP: { title: string; items: NavItem[] } = {
+  title: "Platform Admin",
+  items: [
+    { label: "Tenants",      href: "/admin/tenants",  icon: <IconBuilding /> },
+    { label: "Plans",        href: "/admin/plans",    icon: <IconPackage />  },
+    { label: "Branding",     href: "/admin/branding", icon: <IconPalette />  },
+    { label: "Audit Log",    href: "/admin/audit",    icon: <IconShield />   },
+  ],
+};
+
+// ── Props ─────────────────────────────────────────────────────────────────────
+
 interface SidebarProps {
   className?: string;
+  userRole?: string;
+  tenantSlug?: string;
 }
 
-export function Sidebar({ className }: SidebarProps) {
-  const pathname = usePathname();
+// ── Component ─────────────────────────────────────────────────────────────────
+
+export function Sidebar({ className, userRole, tenantSlug }: SidebarProps) {
+  const pathname    = usePathname();
+  const isSaasAdmin = userRole === "SaaS Admin";
+
+  // Defer localStorage reads to avoid SSR/client hydration mismatch
+  const [plan,     setPlan]     = useState<SubscriptionPlan | null>(null);
+  const [branding, setBranding] = useState<TenantBranding | null>(null);
+
+  useEffect(() => {
+    setPlan(!isSaasAdmin && tenantSlug ? getTenantPlan(tenantSlug) : null);
+    setBranding(tenantSlug ? getTenantBranding(tenantSlug) : null);
+  }, [isSaasAdmin, tenantSlug]);
+
+  const saasAdminWorkspace = {
+    ...NAV_GROUPS[0],
+    items: NAV_GROUPS[0].items.filter(
+      (item) => item.href !== "/assistant" && item.href !== "/inbox"
+    ),
+  };
+
+  const groups = isSaasAdmin ? [saasAdminWorkspace, ADMIN_GROUP] : NAV_GROUPS;
+
+  // Display name and logo from branding
+  const displayName = branding?.displayName || "Zenforce";
+  const logoInitial = displayName[0]?.toUpperCase() ?? "Z";
+
+  // Sidebar background from branding custom var
+  const sidebarBg = branding?.colors.sidebarBg;
+  const sidebarFg = branding?.colors.sidebarFg;
 
   return (
     <nav
       className={cn(
-        "flex h-full w-60 flex-shrink-0 flex-col border-r border-border bg-background",
+        "flex h-full w-60 flex-shrink-0 flex-col border-r border-border",
         className
       )}
+      style={{
+        backgroundColor: sidebarBg ?? undefined,
+        color: sidebarFg ?? undefined,
+      }}
     >
       {/* Logo */}
-      <div className="flex h-16 items-center gap-2.5 border-b border-border px-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-bold">
-          Z
-        </div>
-        <span className="text-base font-semibold text-foreground">Zenforce</span>
+      <div
+        className="flex h-16 items-center gap-2.5 border-b border-border px-5"
+        style={{ borderColor: branding ? `${branding.colors.border}` : undefined }}
+      >
+        {branding?.logoUrl ? (
+          <img
+            src={branding.logoUrl}
+            alt={displayName}
+            className="h-7 w-auto object-contain"
+            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+          />
+        ) : (
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-bold">
+            {logoInitial}
+          </div>
+        )}
+        <span className="text-base font-semibold text-foreground">{displayName}</span>
       </div>
 
       {/* Nav groups */}
       <div className="flex-1 overflow-y-auto py-3">
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.title} className="mb-4">
-            <p className="mb-1 px-4 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <p
+              className="mb-1 px-4 text-[10px] font-semibold uppercase tracking-widest"
+              style={{ color: sidebarFg ? `${sidebarFg}80` : undefined, opacity: 0.7 }}
+            >
               {group.title}
             </p>
             {group.items.map((item) => {
               const active = pathname === item.href || pathname.startsWith(item.href + "/");
+
+              // Check if this module is locked on the tenant's plan
+              const locked = !isSaasAdmin && item.moduleKey && plan
+                ? !plan.modules[item.moduleKey]
+                : false;
+
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={locked ? "#" : item.href}
+                  aria-disabled={locked}
+                  onClick={(e) => locked && e.preventDefault()}
                   className={cn(
-                    "flex items-center gap-3 rounded-md mx-2 px-3 py-2 text-sm transition-colors",
-                    active
+                    "group flex items-center gap-3 rounded-md mx-2 px-3 py-2 text-sm transition-colors",
+                    active && !locked
                       ? "bg-primary/10 text-primary font-medium"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      : locked
+                      ? "cursor-not-allowed text-muted-foreground/40"
+                      : "hover:bg-muted hover:text-foreground",
+                    sidebarFg && !active && !locked ? "text-inherit" : ""
                   )}
+                  style={
+                    active && !locked && branding
+                      ? { backgroundColor: `${branding.colors.primary}18`, color: branding.colors.primary }
+                      : undefined
+                  }
+                  title={locked ? `Locked — not included in your current plan` : undefined}
                 >
                   {item.icon && (
-                    <span className={cn("h-4 w-4 flex-shrink-0", active ? "text-primary" : "")}>
+                    <span className={cn("h-4 w-4 flex-shrink-0", active && !locked ? "text-primary" : "")}>
                       {item.icon}
                     </span>
                   )}
-                  <span className="truncate">{item.label}</span>
-                  {item.badge != null && (
-                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-[10px] font-semibold text-primary">
+                  <span className="flex-1 truncate">{item.label}</span>
+
+                  {locked ? (
+                    <Lock className="h-3 w-3 flex-shrink-0 text-muted-foreground/40" />
+                  ) : item.badge != null ? (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-[10px] font-semibold text-primary">
                       {item.badge}
                     </span>
-                  )}
+                  ) : null}
                 </Link>
               );
             })}
           </div>
         ))}
       </div>
+
+      {/* Plan indicator for tenant users */}
+      {!isSaasAdmin && plan && (
+        <div
+          className="border-t border-border px-4 py-3"
+          style={{ borderColor: branding ? branding.colors.border : undefined }}
+        >
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-muted-foreground">Plan</span>
+            <span
+              className="rounded-full px-2 py-0.5 font-semibold text-white"
+              style={{ backgroundColor: plan.color }}
+            >
+              {plan.name}
+            </span>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }
 
-/* Inline micro-icons (24×24 SVG outlines) */
+/* ── Inline micro-icons (24×24 SVG outlines) ───────────────────────────────── */
 function IconGrid() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>;
 }
@@ -162,4 +269,13 @@ function IconSettings() {
 }
 function IconShield() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>;
+}
+function IconBuilding() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>;
+}
+function IconPackage() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>;
+}
+function IconPalette() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 011.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>;
 }

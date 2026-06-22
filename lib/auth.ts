@@ -11,6 +11,7 @@ export interface DemoAccount {
   department: string;
   branch: string;
   color: string; // for the avatar badge on the login screen
+  tenantSlug?: string; // which tenant this user belongs to (undefined for SaaS Admin)
 }
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
@@ -33,6 +34,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     department:  "IT",
     branch:      "Mumbai HQ",
     color:       "bg-danger",
+    tenantSlug:  "acmecorp",
   },
   {
     email:       "ananya@acmecorp.com",
@@ -43,6 +45,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     department:  "HR",
     branch:      "Mumbai HQ",
     color:       "bg-accent",
+    tenantSlug:  "acmecorp",
   },
   {
     email:       "rahul@acmecorp.com",
@@ -53,6 +56,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     department:  "Engineering",
     branch:      "Mumbai HQ",
     color:       "bg-warning",
+    tenantSlug:  "acmecorp",
   },
   {
     email:       "priya@acmecorp.com",
@@ -63,6 +67,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     department:  "Engineering",
     branch:      "Mumbai HQ",
     color:       "bg-success",
+    tenantSlug:  "acmecorp",
   },
 ];
 

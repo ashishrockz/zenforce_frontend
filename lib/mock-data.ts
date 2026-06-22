@@ -284,6 +284,82 @@ export const MOCK_DEPARTMENTS = [
   { id: "dep6", name: "Operations",   head: "Sunita Rao",   count: 18 },
 ];
 
+// ─── SaaS Admin — Tenants ────────────────────────────────────────────────────
+
+export const MOCK_TENANTS = [
+  { id: "t01", name: "Acme Corp",           slug: "acmecorp",       plan: "professional" as const, status: "active"    as const, userCount: 108, createdAt: "2024-03-15", trialEndsAt: undefined,    contactEmail: "admin@acmecorp.com",    mrr: 24900, industry: "SaaS / Technology",      country: "India" },
+  { id: "t02", name: "TechNova India",       slug: "technova",       plan: "enterprise"   as const, status: "active"    as const, userCount: 342, createdAt: "2023-11-02", trialEndsAt: undefined,    contactEmail: "hr@technova.in",        mrr: 89000, industry: "IT Services",              country: "India" },
+  { id: "t03", name: "GreenPath Logistics",  slug: "greenpath",      plan: "starter"      as const, status: "trial"     as const, userCount:  18, createdAt: "2026-06-01", trialEndsAt: "2026-06-30", contactEmail: "ops@greenpath.com",     mrr:     0, industry: "Logistics & Supply Chain", country: "India" },
+  { id: "t04", name: "Buildfast Homes",      slug: "buildfast",      plan: "professional" as const, status: "active"    as const, userCount:  74, createdAt: "2024-08-20", trialEndsAt: undefined,    contactEmail: "cto@buildfast.co",      mrr: 16200, industry: "Real Estate",              country: "India" },
+  { id: "t05", name: "PharmaOne Pvt Ltd",    slug: "pharmaone",      plan: "enterprise"   as const, status: "active"    as const, userCount: 510, createdAt: "2023-06-10", trialEndsAt: undefined,    contactEmail: "it@pharmaone.com",      mrr: 132000, industry: "Pharmaceuticals",          country: "India" },
+  { id: "t06", name: "SwiftPay Fintech",     slug: "swiftpay",       plan: "professional" as const, status: "suspended" as const, userCount:  62, createdAt: "2024-01-18", trialEndsAt: undefined,    contactEmail: "admin@swiftpay.io",     mrr:     0, industry: "Fintech",                  country: "India" },
+  { id: "t07", name: "EduSpark Academy",     slug: "eduspark",       plan: "starter"      as const, status: "active"    as const, userCount:  29, createdAt: "2025-02-14", trialEndsAt: undefined,    contactEmail: "hr@eduspark.edu",       mrr:  4900, industry: "EdTech",                   country: "India" },
+  { id: "t08", name: "CloudSec Systems",     slug: "cloudsec",       plan: "enterprise"   as const, status: "active"    as const, userCount: 215, createdAt: "2024-05-08", trialEndsAt: undefined,    contactEmail: "ops@cloudsec.io",       mrr: 55800, industry: "Cybersecurity",            country: "India" },
+  { id: "t09", name: "Urban Harvest Co.",    slug: "urbanharvest",   plan: "starter"      as const, status: "trial"     as const, userCount:  11, createdAt: "2026-06-10", trialEndsAt: "2026-07-10", contactEmail: "admin@urbanharvest.co", mrr:     0, industry: "Agri-tech",                country: "India" },
+  { id: "t10", name: "Meridian Steel Works", slug: "meridiansteel",  plan: "professional" as const, status: "churned"   as const, userCount:  88, createdAt: "2023-09-01", trialEndsAt: undefined,    contactEmail: "it@meridiansteel.com",  mrr:     0, industry: "Manufacturing",            country: "India" },
+  { id: "t11", name: "NeuraBot AI",          slug: "neurabot",       plan: "professional" as const, status: "active"    as const, userCount:  47, createdAt: "2025-10-22", trialEndsAt: undefined,    contactEmail: "hr@neurabot.ai",        mrr: 10800, industry: "Artificial Intelligence",  country: "India" },
+  { id: "t12", name: "HarborHR Solutions",   slug: "harborhr",       plan: "enterprise"   as const, status: "active"    as const, userCount: 180, createdAt: "2024-07-05", trialEndsAt: undefined,    contactEmail: "admin@harborhr.com",    mrr: 46500, industry: "HR Consulting",            country: "India" },
+];
+
+// ─── SaaS Admin — Platform Metrics ───────────────────────────────────────────
+
+export const MOCK_PLATFORM_STATS = {
+  totalTenants:    12,
+  activeTenants:   9,
+  trialTenants:    2,
+  churnedTenants:  1,
+  suspendedTenants:1,
+  totalUsers:      MOCK_TENANTS.reduce((s, t) => s + t.userCount, 0),
+  mrr:             MOCK_TENANTS.reduce((s, t) => s + t.mrr, 0),
+  arr:             MOCK_TENANTS.reduce((s, t) => s + t.mrr, 0) * 12,
+  uptimePct:       99.97,
+  p99LatencyMs:    142,
+  openSupportTickets: 3,
+};
+
+export const MOCK_MRR_TREND = [
+  { month: "Jan", mrr: 298000, newMrr: 22000, churned:  8000 },
+  { month: "Feb", mrr: 312000, newMrr: 18000, churned:  4000 },
+  { month: "Mar", mrr: 329000, newMrr: 24000, churned:  7000 },
+  { month: "Apr", mrr: 348000, newMrr: 28000, churned:  9000 },
+  { month: "May", mrr: 365000, newMrr: 31000, churned: 14000 },
+  { month: "Jun", mrr: 380100, newMrr: 25000, churned:  9900 },
+];
+
+export const MOCK_TENANT_GROWTH = [
+  { month: "Jan", total: 7,  newTenants: 1, churned: 0 },
+  { month: "Feb", total: 8,  newTenants: 1, churned: 0 },
+  { month: "Mar", total: 9,  newTenants: 2, churned: 1 },
+  { month: "Apr", total: 10, newTenants: 1, churned: 0 },
+  { month: "May", total: 11, newTenants: 2, churned: 1 },
+  { month: "Jun", total: 12, newTenants: 2, churned: 1 },
+];
+
+export const MOCK_PLAN_BREAKDOWN = [
+  { plan: "Enterprise",   count: 4, color: "#6366f1" },
+  { plan: "Professional", count: 5, color: "#22c55e" },
+  { plan: "Starter",      count: 3, color: "#94a3b8" },
+];
+
+// ─── SaaS Admin — Platform Audit Log ─────────────────────────────────────────
+
+export const MOCK_PLATFORM_EVENTS = [
+  { id: "pe1",  type: "tenant_created",   actor: "Zenforce Admin", target: "Urban Harvest Co.",    detail: "New trial tenant registered (starter plan)",                at: "2026-06-10T09:14:00Z" },
+  { id: "pe2",  type: "tenant_suspended", actor: "Zenforce Admin", target: "SwiftPay Fintech",     detail: "Account suspended due to failed payment (3 attempts)",      at: "2026-06-09T14:22:00Z" },
+  { id: "pe3",  type: "plan_upgraded",    actor: "admin@cloudsec.io", target: "CloudSec Systems",  detail: "Upgraded from Professional → Enterprise (350 seats)",       at: "2026-06-08T10:05:00Z" },
+  { id: "pe4",  type: "impersonation",    actor: "Zenforce Admin", target: "Acme Corp",            detail: "Support session initiated by saas@zenforce.io",              at: "2026-06-07T16:30:00Z" },
+  { id: "pe5",  type: "trial_expired",    actor: "System",         target: "GreenPath Logistics",  detail: "Trial expires in 9 days — conversion email sent",            at: "2026-06-07T08:00:00Z" },
+  { id: "pe6",  type: "tenant_churned",   actor: "System",         target: "Meridian Steel Works", detail: "Subscription cancelled — data export completed",             at: "2026-06-05T12:00:00Z" },
+  { id: "pe7",  type: "tenant_created",   actor: "Zenforce Admin", target: "NeuraBot AI",          detail: "Onboarded via partner referral (professional plan)",          at: "2026-05-22T11:18:00Z" },
+  { id: "pe8",  type: "feature_enabled",  actor: "Zenforce Admin", target: "TechNova India",       detail: "AI Assistant module enabled for enterprise tier",             at: "2026-05-20T09:45:00Z" },
+];
+
+export const MOCK_SUPPORT_TICKETS = [
+  { id: "st1", tenant: "Acme Corp",         subject: "Cannot export payroll report to XLSX",        priority: "high"   as const, status: "open"        as const, openedAt: "2026-06-20T10:30:00Z" },
+  { id: "st2", tenant: "CloudSec Systems",  subject: "SSO SAML configuration not saving",           priority: "high"   as const, status: "in_progress" as const, openedAt: "2026-06-19T14:00:00Z" },
+  { id: "st3", tenant: "EduSpark Academy",  subject: "Leave balance calculation wrong after import", priority: "medium" as const, status: "open"        as const, openedAt: "2026-06-18T09:20:00Z" },
+];
+
 // ─── Current logged-in user (mock) ───────────────────────────────────────────
 
 export const MOCK_ME = {
